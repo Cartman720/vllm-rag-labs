@@ -68,6 +68,20 @@ uv sync
 uv run uvicorn main:app --reload
 ```
 
+### Database migrations
+
+From project root (requires Postgres running):
+
+```bash
+uv run alembic upgrade head
+```
+
+Or from the db package:
+
+```bash
+cd packages/db && uv run alembic upgrade head
+```
+
 ### Frontend
 
 ```bash

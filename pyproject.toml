@@ -1,18 +1,20 @@
 [tool.uv.workspace]
 members = [
   "apps/backend",
+  "packages/db",
 ]
 
 [project]
-name = "vllm-rag-lab"
-version = "0.1.0"
+dependencies = ["backend"]
 description = "Add your description here"
+name = "vllm-rag-lab"
 readme = "README.md"
 requires-python = ">=3.13.0"
-dependencies = ["backend"]
+version = "0.1.0"
 
 [tool.uv.sources]
-backend = { workspace = true }
+backend = {workspace = true}
+db = {workspace = true}
 
 [dependency-groups]
 dev = [
