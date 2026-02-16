@@ -45,7 +45,7 @@ flowchart TD
 ```
 vllm-rag-lab/
 ├── apps/
-│   ├── backend/     # FastAPI (agent init via Redis)
+│   ├── api/         # FastAPI (agent init via Redis)
 │   └── frontend/    # Next.js chat interface
 └── README.md
 ```
@@ -63,7 +63,7 @@ vllm-rag-lab/
 ### Backend
 
 ```bash
-cd apps/backend
+cd apps/api
 uv sync
 uv run uvicorn main:app --reload
 ```
@@ -118,7 +118,7 @@ uv tool run pre-commit install --hook-type commit-msg
 
 **Examples:**
 - `feat: add pgvector RAG tool`
-- `fix(backend): resolve Redis connection timeout`
+- `fix(api): resolve Redis connection timeout`
 - `docs: update architecture diagram`
 
 ### Interactive commit (optional)
