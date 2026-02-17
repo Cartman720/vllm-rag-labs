@@ -7,17 +7,8 @@
       "request": "launch",
       "module": "uvicorn",
       "args": ["main:app", "--reload"],
-      "cwd": "${workspaceFolder}/apps/backend",
+      "cwd": "${workspaceFolder}/apps/api",
       "jinja": true,
-      "console": "integratedTerminal"
-    },
-    {
-      "name": "Next.js",
-      "type": "node",
-      "request": "launch",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
-      "cwd": "${workspaceFolder}/apps/frontend",
       "console": "integratedTerminal"
     }
   ]

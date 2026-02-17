@@ -1,0 +1,14 @@
+[project]
+name = "worker"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13.0"
+dependencies = [
+  "agent",
+  "pydantic-ai[temporal]>=1.59.0",
+  "temporalio>=1.8.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

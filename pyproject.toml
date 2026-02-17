@@ -2,6 +2,8 @@
 members = [
   "apps/api",
   "packages/db",
+  "packages/agent",
+  "apps/worker",
 ]
 
 [project]
@@ -13,11 +15,19 @@ requires-python = ">=3.13.0"
 version = "0.1.0"
 
 [tool.uv.sources]
+agent = {workspace = true}
 api = {workspace = true}
 db = {workspace = true}
+worker = {workspace = true}
 
 [dependency-groups]
 dev = [
   "pre-commit>=4.0.0",
   "commitizen>=3.0.0",
 ]
+
+[tool.basedpyright]
+extraPaths = ["apps/api/src", "apps/worker/src", "packages/db/src", "packages/agent/src"]
+# Allow Depends() and similar in FastAPI parameter defaults
+reportCallInDefaultInitializer = false
+reportUnusedCallResult = false

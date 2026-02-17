@@ -6,6 +6,7 @@ dependencies = [
   "pydantic>=2.12.5",
   "pydantic-ai[temporal,web]>=1.59.0",
   "uvicorn>=0.40.0",
+  "worker",
 ]
 description = "FastAPI application"
 name = "api"
@@ -15,3 +16,6 @@ version = "0.1.0"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.uv.sources]
+worker = { workspace = true }
