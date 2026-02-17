@@ -8,7 +8,12 @@ from temporalio.worker import Worker
 
 from pydantic_ai.durable_exec.temporal import PydanticAIPlugin
 
-from worker.workflows import GeographyWorkflow, TASK_QUEUE
+from worker.activities.messages import (
+    get_chat_history,
+    update_assistant_message_content,
+    update_message_status,
+)
+from worker.workflows import ChatAgentWorkflow, TASK_QUEUE
 
 
 async def main():
@@ -20,7 +25,12 @@ async def main():
     async with Worker(
         client,
         task_queue=TASK_QUEUE,
-        workflows=[GeographyWorkflow],
+        workflows=[ChatAgentWorkflow],
+        activities=[
+            update_message_status,
+            update_assistant_message_content,
+            get_chat_history,
+        ],
     ):
         print("Temporal worker running...")
         await asyncio.Event().wait()

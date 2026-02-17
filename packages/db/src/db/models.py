@@ -1,7 +1,7 @@
 import enum
 import uuid
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, func
+from sqlalchemy import DateTime, Enum, ForeignKey, Integer, String, Text, func
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -16,6 +16,7 @@ class MessageRole(str, enum.Enum):
 
 class MessageStatus(str, enum.Enum):
     completed = "completed"
+    scheduled = "scheduled"
     processing = "processing"
     failed = "failed"
     canceled = "canceled"
@@ -67,8 +68,10 @@ class Message(Base):
         server_default=func.now(),
         onupdate=func.now(),
     )
-    content: Mapped[str] = mapped_column(Text, nullable=False)
-    artifacts: Mapped[dict[str, object] | list[object] | None] = mapped_column(JSONB, nullable=True)
+    content: Mapped[str] = mapped_column(Text, nullable=True)
+    artifacts: Mapped[dict[str, object] | list[object] | None] = mapped_column(
+        JSONB, nullable=True
+    )
     thread_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("threads.id", ondelete="CASCADE"),
@@ -79,11 +82,13 @@ class Message(Base):
         nullable=False,
     )
     status: Mapped[str] = mapped_column(
-        String(20),
+        Enum(MessageStatus),
         nullable=False,
     )
     last_seq: Mapped[int | None] = mapped_column(Integer, nullable=True)
     stream_key: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    error: Mapped[dict[str, object] | list[object] | None] = mapped_column(JSONB, nullable=True)
+    error: Mapped[dict[str, object] | list[object] | None] = mapped_column(
+        JSONB, nullable=True
+    )
 
     thread: Mapped["Thread"] = relationship("Thread", back_populates="messages")

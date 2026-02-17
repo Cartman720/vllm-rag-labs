@@ -9,7 +9,11 @@ from temporalio.client import Client
 
 from db import Message, MessageRole, MessageStatus, Thread, get_db
 from deps.client import get_temporal_client
-from worker.workflows import GeographyWorkflow, TASK_QUEUE
+from worker.workflows import (
+    ChatMessageInput,
+    ChatAgentWorkflow,
+    TASK_QUEUE,
+)
 
 router = APIRouter(
     prefix="/threads",
@@ -22,17 +26,18 @@ class MessageRequest(BaseModel):
     message: str
 
 
-class MessageResponse(BaseModel):
+class ChatResponse(BaseModel):
     thread_id: str
-    message_id: str
+    user_message_id: str
+    assistant_message_id: str
 
 
-@router.post("/message", response_model=MessageResponse)
+@router.post("/message", response_model=ChatResponse)
 async def post_message(
     body: MessageRequest,
     db: AsyncSession = Depends(get_db),
     temporal: Client = Depends(get_temporal_client),
-) -> MessageResponse:
+) -> ChatResponse:
     if not body.message or not body.message.strip():
         raise HTTPException(status_code=400, detail="message is required")
 
@@ -53,23 +58,46 @@ async def post_message(
         thread_id = thread.id
         object.__setattr__(thread, "last_messaged_at", now)
 
-    message = Message(
+    user_message = Message(
         content=body.message.strip(),
         thread_id=thread_id,
         role=MessageRole.user.value,
         status=MessageStatus.completed.value,
     )
-    db.add(message)
+
+    assistant_message = Message(
+        thread_id=thread_id,
+        role=MessageRole.assistant.value,
+        status=MessageStatus.scheduled.value,
+    )
+
+    db.add_all([user_message, assistant_message])
+
+    # call flush to generate the ids for the messages
     await db.flush()
-    
+
+    user_msg_dto = ChatMessageInput(
+        id=user_message.id,
+        content=user_message.content,
+        thread_id=thread_id,
+        role=user_message.role,
+    )
+    assistant_msg_dto = ChatMessageInput(
+        id=assistant_message.id,
+        content="",
+        thread_id=thread_id,
+        role=assistant_message.role,
+    )
+
     await temporal.start_workflow(
-        GeographyWorkflow.run,
-        args=[body.message],
-        id=f"chat-{message.id}",
+        ChatAgentWorkflow.run,
+        args=[user_msg_dto, assistant_msg_dto],
+        id=f"chat-{thread_id}-{user_message.id}-{assistant_message.id}",
         task_queue=TASK_QUEUE,
     )
 
-    return MessageResponse(
+    return ChatResponse(
         thread_id=str(thread_id),
-        message_id=str(message.id),
+        user_message_id=str(user_message.id),
+        assistant_message_id=str(assistant_message.id),
     )
