@@ -7,6 +7,7 @@ requires-python = ">=3.13.0"
 dependencies = [
   "agent",
   "pydantic-ai[temporal]>=1.59.0",
+  "redis>=5.0.0",
   "temporalio>=1.8.0",
 ]
 

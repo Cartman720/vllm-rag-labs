@@ -31,6 +31,12 @@ wheels = [
 name = "agent"
 version = "0.1.0"
 source = { editable = "packages/agent" }
+dependencies = [
+    { name = "pydantic" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "pydantic", specifier = ">=2.0" }]
 
 [[package]]
 name = "aiohappyeyeballs"
@@ -194,6 +200,7 @@ dependencies = [
     { name = "pydantic" },
     { name = "pydantic-ai" },
     { name = "python-dotenv" },
+    { name = "redis" },
     { name = "uvicorn" },
     { name = "worker" },
 ]
@@ -205,6 +212,7 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.12.5" },
     { name = "pydantic-ai", extras = ["temporal", "web"], specifier = ">=1.59.0" },
     { name = "python-dotenv", specifier = ">=1.0.0" },
+    { name = "redis", specifier = ">=5.0.0" },
     { name = "uvicorn", specifier = ">=0.40.0" },
     { name = "worker", editable = "apps/worker" },
 ]
@@ -3400,6 +3408,7 @@ source = { editable = "apps/worker" }
 dependencies = [
     { name = "agent" },
     { name = "pydantic-ai" },
+    { name = "redis" },
     { name = "temporalio" },
 ]
 
@@ -3407,6 +3416,7 @@ dependencies = [
 requires-dist = [
     { name = "agent", editable = "packages/agent" },
     { name = "pydantic-ai", extras = ["temporal"], specifier = ">=1.59.0" },
+    { name = "redis", specifier = ">=5.0.0" },
     { name = "temporalio", specifier = ">=1.8.0" },
 ]
 

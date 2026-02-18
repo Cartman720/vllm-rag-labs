@@ -2,6 +2,7 @@
 dependencies = [
   "db",
   "python-dotenv>=1.0.0",
+  "redis>=5.0.0",
   "fastapi[standard]>=0.129.0",
   "pydantic>=2.12.5",
   "pydantic-ai[temporal,web]>=1.59.0",

@@ -10,6 +10,7 @@ from pydantic_ai.durable_exec.temporal import PydanticAIPlugin
 
 from worker.activities.messages import (
     get_chat_history,
+    push_final_stream_state,
     update_assistant_message_content,
     update_message_status,
 )
@@ -30,6 +31,7 @@ async def main():
             update_message_status,
             update_assistant_message_content,
             get_chat_history,
+            push_final_stream_state,
         ],
     ):
         print("Temporal worker running...")
