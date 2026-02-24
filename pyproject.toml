@@ -9,7 +9,7 @@ members = [
 [project]
 dependencies = ["api"]
 description = "Add your description here"
-name = "vllm-rag-lab"
+name = "durable-agent-workflows-lab"
 readme = "README.md"
 requires-python = ">=3.13.0"
 version = "0.1.0"

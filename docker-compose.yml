@@ -14,7 +14,7 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: vllm_rag_lab
+      POSTGRES_DB: durable_agent_workflows_lab
     ports:
       - "5432:5432"
     healthcheck:

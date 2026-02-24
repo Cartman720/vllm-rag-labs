@@ -1,6 +1,6 @@
-# vLLM RAG Lab
+# Durable Agent Workflows Lab
 
-A showcase/lab project demonstrating a modern RAG (Retrieval-Augmented Generation) stack with custom LLM inference, async message processing via Temporal, and vector search.
+A showcase/lab project demonstrating durable execution workflows with Pydantic AI, async message processing via Temporal, RAG-style flows, and vector search.
 
 ## Table of Contents
 
@@ -187,7 +187,7 @@ On completion:
 ## Project Structure
 
 ```
-vllm-rag-lab/
+durable-agent-workflows-lab/
 ├── apps/
 │   ├── api/         # FastAPI (threads, messages, SSE)
 │   └── worker/      # Temporal worker (ChatAgentWorkflow)
@@ -199,14 +199,14 @@ vllm-rag-lab/
 
 ## Tech Stack
 
-| Layer          | Technology                          |
-|----------------|-------------------------------------|
-| **API**        | FastAPI                             |
-| **Orchestration** | Temporal                         |
-| **Agent**      | Pydantic AI (vLLM model)            |
-| **Streaming**  | Redis Streams + SSE                 |
-| **Persistence** | PostgreSQL                         |
-| **LLM**        | vLLM (custom/self-hosted inference) |
+| Layer          | Technology              |
+|----------------|--------------------------|
+| **API**        | FastAPI                  |
+| **Orchestration** | Temporal             |
+| **Agent**      | Pydantic AI              |
+| **Streaming**  | Redis Streams + SSE      |
+| **Persistence** | PostgreSQL             |
+| **LLM**        | Configurable (Pydantic AI) |
 
 ## Getting Started
 
@@ -216,7 +216,6 @@ vllm-rag-lab/
 - Redis
 - PostgreSQL with pgvector extension
 - Temporal Server
-- vLLM (for local model inference)
 
 ### Backend API
 
@@ -250,7 +249,7 @@ cd packages/db && uv run alembic upgrade head
 
 ### Environment
 
-Create `.env` files in each app with the appropriate configuration (Redis URL, PostgreSQL connection string, Temporal address, vLLM endpoint, etc.).
+Create `.env` files in each app with the appropriate configuration (Redis URL, PostgreSQL connection string, Temporal address, etc.).
 
 ## Commit Messages
 

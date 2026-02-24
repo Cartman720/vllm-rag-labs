@@ -11,7 +11,7 @@ from sqlalchemy.orm import DeclarativeBase
 
 database_url = os.getenv(
     "DATABASE_URL",
-    "postgresql+asyncpg://postgres:postgres@localhost:5432/vllm_rag_lab",
+    "postgresql+asyncpg://postgres:postgres@localhost:5432/durable_agent_workflows_lab",
 )
 
 if database_url.startswith("postgresql://"):

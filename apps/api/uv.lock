@@ -2955,7 +2955,7 @@ wheels = [
 ]
 
 [[package]]
-name = "vllm-rag-lab"
+name = "durable-agent-workflows-lab"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
