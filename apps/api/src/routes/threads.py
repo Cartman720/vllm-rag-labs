@@ -31,19 +31,39 @@ class MessageRequest(BaseModel):
     message: str
 
 
-class ChatResponse(BaseModel):
+class StreamMetaEvent(BaseModel):
+    """First SSE event payload: thread and message IDs."""
+
+    type: str = "meta"
     thread_id: str
     user_message_id: str
     assistant_message_id: str
-    stream_key: str
 
 
-@router.post("/message", response_model=ChatResponse)
+async def _stream_sse_with_meta(
+    stream_key: str,
+    thread_id: str,
+    user_message_id: str,
+    assistant_message_id: str,
+) -> AsyncGenerator[str, None]:
+    """Yield one meta SSE event, then stream from Redis."""
+    meta = StreamMetaEvent(
+        thread_id=thread_id,
+        user_message_id=user_message_id,
+        assistant_message_id=assistant_message_id,
+    )
+    yield f"data: {meta.model_dump_json()}\n\n"
+    async for chunk in _stream_sse(stream_key):
+        yield chunk
+
+
+@router.post("/message")
 async def post_message(
     body: MessageRequest,
     db: AsyncSession = Depends(get_db),
     temporal: Client = Depends(get_temporal_client),
-) -> ChatResponse:
+) -> StreamingResponse:
+    """Create messages, start workflow, and return SSE stream (meta event then content)."""
     if not body.message or not body.message.strip():
         raise HTTPException(status_code=400, detail="message is required")
 
@@ -85,6 +105,8 @@ async def post_message(
     stream_key = f"chat-{thread_id}-{user_message.id}-{assistant_message.id}"
     object.__setattr__(assistant_message, "stream_key", stream_key)
 
+    await db.commit()
+
     user_msg_dto = ChatMessageInput(
         id=user_message.id,
         content=user_message.content,
@@ -105,11 +127,19 @@ async def post_message(
         task_queue=TASK_QUEUE,
     )
 
-    return ChatResponse(
-        thread_id=str(thread_id),
-        user_message_id=str(user_message.id),
-        assistant_message_id=str(assistant_message.id),
-        stream_key=stream_key,
+    return StreamingResponse(
+        _stream_sse_with_meta(
+            stream_key,
+            str(thread_id),
+            str(user_message.id),
+            str(assistant_message.id),
+        ),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
     )
 
 
@@ -149,7 +179,7 @@ async def get_message_stream(
     message_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
 ) -> StreamingResponse:
-    """Stream assistant message content via SSE from Redis."""
+    """Reconnect to an existing assistant message stream via SSE (e.g. after disconnect)."""
     result = await db.execute(
         select(Message).where(
             Message.id == message_id,

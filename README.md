@@ -89,7 +89,6 @@ flowchart LR
 
     subgraph API
         POST[POST /threads/message]
-        SSE[GET /threads/.../stream]
     end
 
     subgraph Worker
@@ -104,13 +103,12 @@ flowchart LR
 
     Browser -->|1. Send message| POST
     POST -->|2. Start workflow| Workflow
-    POST -->|3. Return stream_key| Browser
-    Browser -->|4. Connect SSE| SSE
+    POST -->|3. 200 + SSE stream| Browser
     Workflow --> ModelActivity
-    ModelActivity -->|5. Stream events| EventHandler
-    EventHandler -->|6. XADD chunks| Stream
-    SSE -->|7. XREAD block| Stream
-    SSE -->|8. SSE events| Browser
+    ModelActivity -->|4. Stream events| EventHandler
+    EventHandler -->|5. XADD chunks| Stream
+    POST -->|6. XREAD block| Stream
+    POST -->|7. SSE events| Browser
 ```
 
 ### Request Lifecycle
@@ -126,12 +124,9 @@ sequenceDiagram
 
     Client->>API: POST /threads/message
     API->>API: Create user_message, assistant_message
-    API->>API: Set stream_key on assistant_message
+    API->>API: Set stream_key, commit
     API->>Temporal: Start ChatAgentWorkflow
-    API->>Client: 200 with stream_key
-
-    Client->>API: GET /threads/.../message/.../stream
-    API->>Redis: XREAD stream_key block
+    API-->>Client: 200 + SSE stream (meta event then content)
 
     Worker->>Worker: Execute workflow
     Worker->>LLM: Model request (stream)
@@ -156,6 +151,12 @@ chat-{thread_id}-{user_message_id}-{assistant_message_id}
 
 ### Payload Format
 
+First SSE event (metadata):
+
+```json
+{"type": "meta", "thread_id": "...", "user_message_id": "...", "assistant_message_id": "..."}
+```
+
 While streaming:
 
 ```json
@@ -173,11 +174,9 @@ On completion:
 
 ### API Endpoints
 
-**POST /threads/message** – Creates user and assistant messages, starts ChatAgentWorkflow, returns `stream_key`.
+**POST /threads/message** – Creates user and assistant messages, starts ChatAgentWorkflow, and returns an SSE stream. The first event is a meta payload with `thread_id`, `user_message_id`, and `assistant_message_id`; subsequent events are streaming content until `status: "completed"`.
 
-**GET /threads/{thread_id}/message/{message_id}/stream** – SSE endpoint. `message_id` must be the assistant message ID.
-
-**Note:** The SSE implementation includes an optional 1-second delay between events for testing (see `apps/api/src/routes/threads.py`). Remove `await asyncio.sleep(1)` for production.
+**GET /threads/{thread_id}/message/{message_id}/stream** – Reconnect to an existing assistant message stream (e.g. after a disconnect). `message_id` must be the assistant message ID.
 
 ### Component Roles
 
